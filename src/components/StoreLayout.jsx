@@ -5,19 +5,50 @@ import { useCart } from '../lib/cart'
 import { useAuth } from '../lib/auth'
 import { useShop } from '../lib/shop'
 import { Icon, Txt } from './ui'
+import { DEFAULT_FOOTER, DEFAULT_NAV, safeHref } from '../lib/site'
+import { safeImage } from '../lib/data'
+import { sendToAdmin } from '../lib/shop'
+
+// A menu or footer link: internal paths use the router, https and tel links open normally.
+function MenuLink({ item, lang, nav = false, end = false }) {
+  const h = safeHref(item.to)
+  const label = item[lang] || item.ar || item.en
+  if (!h || !label) return null
+  if (h.internal) return nav ? <NavLink to={h.to} end={end}>{label}</NavLink> : <Link to={h.to}>{label}</Link>
+  return <a href={h.to} target="_blank" rel="noopener noreferrer">{label}</a>
+}
+
+function Banner({ lang }) {
+  const { site, editing } = useShop()
+  const b = site.banner
+  const text = (lang === 'ar' ? b.ar : b.en) || b.ar || b.en
+  if (!b.on || !text) return null
+  const h = b.link ? safeHref(b.link) : null
+  const cls = `promo promo-${['gold', 'green', 'dark'].includes(b.tone) ? b.tone : 'gold'} ${editing ? 'editable' : ''}`
+  if (editing) return <div className={cls} onClick={() => sendToAdmin({ type: 'zeina-panel', panel: 'banner' })}>{text}</div>
+  if (h?.internal) return <Link to={h.to} className={cls}>{text}</Link>
+  if (h) return <a href={h.to} className={cls} target="_blank" rel="noopener noreferrer">{text}</a>
+  return <div className={cls}>{text}</div>
+}
 
 function Logo() {
   const { lang } = useLang()
-  const { settings } = useShop()
+  const { settings, site, editing } = useShop()
   const name = (lang === 'ar' ? settings.store_name_ar : settings.store_name_en) || (lang === 'ar' ? 'زينة' : 'Zeina')
-  return <Link to="/" className="logo" aria-label={name}>{name}</Link>
+  const img = safeImage(site.images.logo)
+  const click = editing ? (e) => { e.preventDefault(); sendToAdmin({ type: 'zeina-panel', panel: 'images' }) } : undefined
+  return (
+    <Link to="/" className={`logo ${img ? 'has-img' : ''} ${editing ? 'editable' : ''}`} aria-label={name} onClick={click}>
+      {img ? <img src={img} alt={name} /> : name}
+    </Link>
+  )
 }
 
 export default function StoreLayout() {
   const { t, lang, setLang } = useLang()
   const { count } = useCart()
   const { user } = useAuth()
-  const { settings, editing } = useShop()
+  const { settings, editing, site, show } = useShop()
   const [open, setOpen] = useState(false)
   const loc = useLocation()
 
@@ -30,16 +61,14 @@ export default function StoreLayout() {
   const wa = String(settings.whatsapp || '').replace(/\D/g, '')
   const ig = String(settings.instagram || '').replace(/[^A-Za-z0-9._]/g, '')
 
-  const links = [
-    ['/', t('home'), true],
-    ['/shop', t('shop')],
-    ['/track', t('track')],
-  ]
+  const links = site.nav || DEFAULT_NAV
+  const footerLinks = site.footer || DEFAULT_FOOTER
 
   return (
     <div className={`store ${editing ? 'is-editing' : ''}`}>
       <a href="#main" className="skip">{t('skip')}</a>
-      <div className="announce"><Txt k="announce" /></div>
+      {show('announce') && <div className="announce"><Txt k="announce" /></div>}
+      <Banner lang={lang} />
       <header className="header">
         <div className="wrap header-row">
           <button className="icon-btn menu-btn" onClick={() => setOpen(true)} aria-label={t('menu')} aria-expanded={open}>
@@ -47,7 +76,7 @@ export default function StoreLayout() {
           </button>
           <Logo />
           <nav className="nav-desktop" aria-label={t('menu')}>
-            {links.map(([to, label, end]) => <NavLink key={to} to={to} end={end}>{label}</NavLink>)}
+            {links.map((it, i) => <MenuLink key={i} item={it} lang={lang} nav end={it.to === '/'} />)}
           </nav>
           <div className="header-actions">
             <button className="btn btn-text lang-btn" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} aria-label={t('changeLang')}>
@@ -71,7 +100,7 @@ export default function StoreLayout() {
               <button className="icon-btn" onClick={() => setOpen(false)} aria-label={t('close')}><Icon name="close" /></button>
             </div>
             <nav className="drawer-nav">
-              {links.map(([to, label, end]) => <NavLink key={to} to={to} end={end}>{label}</NavLink>)}
+              {links.map((it, i) => <MenuLink key={i} item={it} lang={lang} nav end={it.to === '/'} />)}
               <NavLink to="/account">{t('account')}</NavLink>
               <NavLink to="/cart">{t('cart')}{count > 0 ? ` (${count})` : ''}</NavLink>
             </nav>
@@ -90,10 +119,7 @@ export default function StoreLayout() {
           <div>
             <h3>{t('quickLinks')}</h3>
             <ul>
-              <li><Link to="/shop">{t('shop')}</Link></li>
-              <li><Link to="/track">{t('track')}</Link></li>
-              <li><Link to="/shipping">{t('shippingPage')}</Link></li>
-              <li><Link to="/about">{t('aboutPage')}</Link></li>
+              {footerLinks.map((it, i) => <li key={i}><MenuLink item={it} lang={lang} /></li>)}
             </ul>
           </div>
           <div>

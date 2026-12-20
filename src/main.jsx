@@ -5,6 +5,9 @@ import App from './App'
 import './styles/base.css'
 import './styles/store.css'
 import './styles/admin.css'
+import { applyCachedTheme } from './lib/site'
+
+applyCachedTheme()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

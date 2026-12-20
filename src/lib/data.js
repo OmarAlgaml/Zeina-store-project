@@ -51,7 +51,8 @@ export const api = {
   categories: () => unwrap(supabase.from('categories').select('*').order('sort').order('created_at')),
   settings: () => unwrap(supabase.from('settings').select('*').eq('id', 1).maybeSingle()),
   rates: () => unwrap(supabase.from('shipping_rates').select('*').order('sort')),
-  content: () => unwrap(supabase.from('site_content').select('*')),
+  // The live site settings: the newest published snapshot (drafts are never readable by shoppers)
+  site: () => unwrap(supabase.from('site_versions').select('snapshot,created_at').eq('kind', 'publish').order('id', { ascending: false }).limit(1).maybeSingle()),
   products: ({ categoryId, q, limit } = {}) => {
     let query = supabase.from('products').select(PRODUCT_FIELDS).eq('is_active', true).order('created_at', { ascending: false })
     if (categoryId) query = query.eq('category_id', categoryId)

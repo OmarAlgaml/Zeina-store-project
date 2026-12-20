@@ -74,9 +74,9 @@ button { cursor: pointer; }
 .btn .icon { font-size: 20px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn-filled { background: var(--md-primary); color: var(--md-on-primary); }
-.btn-filled:not(:disabled):hover { background: #173a34; }
+.btn-filled:not(:disabled):hover { background: var(--md-primary-hover, #173a34); }
 .btn-tonal { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-.btn-tonal:not(:disabled):hover { background: #c1dcd3; }
+.btn-tonal:not(:disabled):hover { filter: brightness(.96); }
 .btn-outlined { background: transparent; border-color: var(--md-outline); color: var(--md-primary); }
 .btn-outlined:not(:disabled):hover { background: var(--md-surface-container); }
 .btn-text { background: transparent; color: var(--md-primary); padding: 0 12px; }

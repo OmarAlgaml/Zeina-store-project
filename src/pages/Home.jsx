@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
-import { api, firstImage, useQuery } from '../lib/data'
+import { api, firstImage, safeImage, useQuery } from '../lib/data'
 import { useShop } from '../lib/shop'
 import { ErrorState, Icon, Loading, ProductCard, Txt, useDocTitle } from '../components/ui'
 
@@ -13,15 +13,15 @@ const FEATURES = [
 
 export default function Home() {
   const { pick } = useLang()
-  const { categories } = useShop()
+  const { categories, site, show } = useShop()
   const q = useQuery(() => api.products({ limit: 8 }), [])
   useDocTitle('')
 
-  const hero = (q.data || []).map(firstImage).find(Boolean)
+  const hero = safeImage(site.images.hero) || (q.data || []).map(firstImage).find(Boolean)
 
   return (
     <>
-      <section className="hero">
+      {show('hero') && <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <h1><Txt k="hero.title" /></h1>
@@ -32,9 +32,9 @@ export default function Home() {
             {hero ? <img src={hero} alt="" fetchpriority="high" /> : <div className="img-ph"><Icon name="diamond" /></div>}
           </div>
         </div>
-      </section>
+      </section>}
 
-      {categories.length > 0 && (
+      {show('cats') && categories.length > 0 && (
         <section className="section">
           <div className="wrap">
             <h2 className="section-title"><Txt k="cats.title" /></h2>
@@ -47,7 +47,7 @@ export default function Home() {
         </section>
       )}
 
-      <section className="section">
+      {show('new') && <section className="section">
         <div className="wrap">
           <div className="section-row">
             <h2 className="section-title"><Txt k="new.title" /></h2>
@@ -57,9 +57,9 @@ export default function Home() {
             <div className="grid">{(q.data || []).slice(0, 8).map((p) => <ProductCard key={p.id} p={p} />)}</div>
           )}
         </div>
-      </section>
+      </section>}
 
-      <section className="section section-tint">
+      {show('features') && <section className="section section-tint">
         <div className="wrap">
           <ul className="features">
             {FEATURES.map(([icon, k]) => (
@@ -71,7 +71,7 @@ export default function Home() {
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
     </>
   )
 }
