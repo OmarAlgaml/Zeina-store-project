@@ -152,6 +152,7 @@
 .result-head > div { display: grid; gap: 2px; }
 .result-head .code { font-size: 20px; }
 .orders { display: grid; gap: 4px; }
+.admin-link { margin-bottom: 20px; }
 .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .h2 { font-size: 18px; }
 .switch { text-align: center; font-size: 14px; color: var(--md-on-surface-variant); }

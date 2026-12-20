@@ -6,6 +6,7 @@ const Ctx = createContext(null)
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [ready, setReady] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -18,7 +19,17 @@ export function AuthProvider({ children }) {
     return () => { live = false; sub.subscription.unsubscribe() }
   }, [])
 
-  const value = useMemo(() => ({ session, user: session?.user ?? null, ready }), [session, ready])
+  const uid = session?.user?.id
+  useEffect(() => {
+    let live = true
+    if (!uid) { setIsAdmin(false); return undefined }
+    supabase.from('admins').select('user_id').eq('user_id', uid).maybeSingle()
+      .then(({ data }) => { if (live) setIsAdmin(!!data) })
+      .catch(() => { if (live) setIsAdmin(false) })
+    return () => { live = false }
+  }, [uid])
+
+  const value = useMemo(() => ({ session, user: session?.user ?? null, ready, isAdmin }), [session, ready, isAdmin])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -59,7 +60,7 @@ function AuthForm() {
 
 function MyOrders() {
   const { t, pick, money, date } = useLang()
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   const q = useQuery(async () => {
     const { data, error } = await supabase.from('orders')
       .select('id,code,status,subtotal,shipping,total,created_at,order_items(name_ar,name_en,unit_price,quantity),order_events(status,created_at)')
@@ -71,6 +72,11 @@ function MyOrders() {
   return (
     <div className="wrap page narrow">
       <PageTitle sub={user?.email}>{t('accountTitle')}</PageTitle>
+      {isAdmin && (
+        <Link to="/admin" className="btn btn-tonal btn-lg block admin-link">
+          <Icon name="admin_panel_settings" /> {t('adminConsole')}
+        </Link>
+      )}
       <div className="row-between">
         <h2 className="h2">{t('myOrders')}</h2>
         <button className="btn btn-outlined" onClick={() => supabase.auth.signOut()}><Icon name="logout" /> {t('signOut')}</button>

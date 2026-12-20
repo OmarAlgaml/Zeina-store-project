@@ -39,7 +39,7 @@ export const STR = {
     placedOn: 'تاريخ الطلب', items: 'المنتجات',
     st_new: 'تم استلام الطلب', st_confirmed: 'تم تأكيد الطلب', st_shipped: 'خرج للتوصيل', st_delivered: 'تم التسليم', st_cancelled: 'تم إلغاء الطلب',
     // account
-    email: 'البريد الإلكتروني', password: 'كلمة المرور', accountTitle: 'حسابي', myOrders: 'طلباتي',
+    email: 'البريد الإلكتروني', password: 'كلمة المرور', accountTitle: 'حسابي', myOrders: 'طلباتي', adminConsole: 'لوحة التحكم',
     noOrders: 'لا توجد طلبات بعد.', haveAccount: 'لديك حساب؟', noAccount: 'ليس لديك حساب؟',
     authText: 'الحساب اختياري. يمكنك الطلب بدون تسجيل وتتبع الطلب بالكود.',
     badLogin: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', weakPassword: 'كلمة المرور يجب ألا تقل عن 8 أحرف.',
@@ -88,7 +88,7 @@ export const STR = {
     trackNotFound: 'No order found with these details. Check the code and mobile number.', trackBtn: 'Show order status', checking: 'Searching',
     placedOn: 'Order date', items: 'Items',
     st_new: 'Order received', st_confirmed: 'Order confirmed', st_shipped: 'Out for delivery', st_delivered: 'Delivered', st_cancelled: 'Order cancelled',
-    email: 'Email', password: 'Password', accountTitle: 'My account', myOrders: 'My orders',
+    email: 'Email', password: 'Password', accountTitle: 'My account', myOrders: 'My orders', adminConsole: 'Admin console',
     noOrders: 'No orders yet.', haveAccount: 'Already have an account?', noAccount: 'No account yet?',
     authText: 'An account is optional. You can order without one and track your order with its code.',
     badLogin: 'Incorrect email or password.', weakPassword: 'Password must be at least 8 characters.',
